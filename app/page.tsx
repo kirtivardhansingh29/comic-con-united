@@ -76,9 +76,9 @@ export default async function Home() {
           <span className="btn red">Quiz join karo</span>
         </Link>
         <Link href="/live" className="panel mode-card yellow">
-          <h3>Bigger Quiz — Mega 40 🔥</h3>
+          <h3>Bigger Quiz — Mega 60 🔥</h3>
           <p>
-            40 sawal, ek hi bada quiz — Marvel, DC, Anime aur Indian Comics, 20 second ka
+            60 sawal, ek hi bada quiz — Marvel, DC, Anime aur Indian Comics, 20 second ka
             timer, tez jawab = zyada points. Aaj ke 2.0 event ka main game.
           </p>
           <span className="btn red">Mega Quiz join karo</span>
@@ -120,12 +120,23 @@ export default async function Home() {
               <div className={`panel mode-card ${w ? "yellow" : ""}`} key={g} style={{ marginBottom: 0 }}>
                 <h3>{GAME_LABELS[g]}</h3>
                 {w ? (
-                  <p>
-                    🏆 <strong>{w.name}</strong>
-                    <br />
-                    {w.score} points ·{" "}
-                    {new Date(w.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                  </p>
+                  <div>
+                    <p style={{ marginBottom: 4 }}>
+                      🏆 <strong>{w.name}</strong>
+                      <br />
+                      {w.score} points ·{" "}
+                      {new Date(w.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                    </p>
+                    {w.top3 && w.top3.length > 1 && (
+                      <p style={{ margin: 0, fontSize: "0.95rem" }}>
+                        {w.top3.map((t, i) => (
+                          <span key={i} style={{ display: "block" }}>
+                            {i === 0 ? "🥇" : i === 1 ? "🥈" : "🥉"} {t.name} — {t.score} pts
+                          </span>
+                        ))}
+                      </p>
+                    )}
+                  </div>
                 ) : (
                   <p className="muted">Abhi tak koi winner nahi — pehle champion tum bano!</p>
                 )}

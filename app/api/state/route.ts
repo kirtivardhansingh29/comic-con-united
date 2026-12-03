@@ -38,9 +38,10 @@ export async function GET(req: NextRequest) {
     name: w.name,
     score: w.score,
     at: w.at,
+    top3: w.top3 ?? null,
   }));
 
-  // --- Quiz payload (Live Quiz + Bigger Quiz Mega 40 share the format) ---
+  // --- Quiz payload (Live Quiz + Bigger Quiz Mega 60 share the format) ---
   const quizBank = meta.mode === "mega" ? MEGA_QUESTIONS : QUESTIONS;
   const q =
     (meta.mode === "quiz" || meta.mode === "mega") && inItem && meta.qIndex >= 0

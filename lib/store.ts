@@ -19,7 +19,7 @@ export const GAME_LABELS: Record<GameMode, string> = {
   quiz: "Live Quiz",
   clue: "Clue Race — Kaun Hai Ye?",
   poll: "Janta Poll Battle",
-  mega: "Bigger Quiz — Mega 40",
+  mega: "Bigger Quiz — Mega 60",
 };
 
 export function isGameMode(v: unknown): v is GameMode {
@@ -94,9 +94,12 @@ const WINNERS_KEY = "ccu:v2:winners";
 const answersKey = (mode: GameMode, idx: number) => `ccu:v2:answers:${mode}:${idx}`;
 const votesKey = (idx: number) => `ccu:v2:votes:${idx}`;
 const ALL_MODES: GameMode[] = ["quiz", "clue", "poll", "mega"];
-const MAX_BANK = 40; // largest bank (mega); used for cleanup sweeps
+const MAX_BANK = 60; // largest bank (mega); used for cleanup sweeps
 const MAX_BATTLES = 8; // poll bank size; used for cleanup sweeps
-const TTL_SECONDS = 60 * 60 * 24; // 24h
+const TTL_SECONDS = 60 * 60 * 24; // 24h — room state only
+// Winners must NOT expire in 24h: the 26 Nov winners vanished on 27 Nov
+// because recordWinner used the same 24h TTL. Winners now live 30 days.
+const WINNERS_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
 // --- Backend abstraction: Upstash Redis when configured, in-memory otherwise.
 // The in-memory backend mirrors the same semantics (including TTL expiry).
@@ -114,6 +117,7 @@ interface Backend {
   hincrby(key: string, field: string, delta: number): Promise<number>;
   incr(key: string): Promise<number>;
   touch(keys: string[]): Promise<void>;
+  expire(key: string, seconds: number): Promise<void>;
 }
 
 function parseVal(v: unknown): unknown {
@@ -171,6 +175,9 @@ class RedisBackend implements Backend {
     const pipe = this.r.pipeline();
     for (const k of keys) pipe.expire(k, TTL_SECONDS);
     await pipe.exec();
+  }
+  async expire(key: string, seconds: number) {
+    await this.r.expire(key, seconds);
   }
 }
 
@@ -265,6 +272,13 @@ class MemoryBackend implements Backend {
       const h = this.hashes.get(k);
       if (h) h.exp = exp;
     }
+  }
+  async expire(key: string, seconds: number) {
+    const exp = Date.now() + seconds * 1000;
+    const s = this.strings.get(key);
+    if (s) s.exp = exp;
+    const h = this.hashes.get(key);
+    if (h) h.exp = exp;
   }
 }
 
@@ -464,12 +478,15 @@ export interface WinnerEntry {
   phone: string;
   score: number;
   at: number; // server timestamp when the game finished
+  /** Top 3 podium for this game, when known (Mega Quiz records all 3). */
+  top3?: Array<{ name: string; score: number }>;
 }
 
 /** Record (or replace) the latest winner of one game. Never cleared by clearRoom. */
 export async function recordWinner(entry: WinnerEntry): Promise<void> {
   await backend.hset(WINNERS_KEY, entry.game, entry);
-  await backend.touch([WINNERS_KEY]);
+  // Winners live 30 days, not 24h — see WINNERS_TTL_SECONDS above.
+  await backend.expire(WINNERS_KEY, WINNERS_TTL_SECONDS);
 }
 
 /** Latest winner per game, in quiz → clue → poll → mega order; missing games omitted. */

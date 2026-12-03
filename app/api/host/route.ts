@@ -56,13 +56,15 @@ async function resetItem(meta: RoomMeta, idx: number): Promise<void> {
 }
 
 /**
- * Finish the active game: phase → finished, and the current #1 player is
- * recorded as that game's winner on the persistent winners board.
+ * Finish the active game: phase → finished, and the Top 3 podium is
+ * recorded on the persistent winners board (#1 as the champion, plus
+ * the full Top 3 so the board can show 🥇🥈🥉 — Mega Quiz included).
  */
 async function finishGame(meta: RoomMeta): Promise<RoomMeta> {
   const next: RoomMeta = { ...meta, phase: "finished", pausedAt: null, qStartedAt: null };
   await setMeta(next);
-  const top = ranked(await getParticipants())[0];
+  const board = ranked(await getParticipants());
+  const top = board[0];
   if (top) {
     await recordWinner({
       game: meta.mode,
@@ -71,10 +73,43 @@ async function finishGame(meta: RoomMeta): Promise<RoomMeta> {
       phone: top.phone,
       score: top.score,
       at: Date.now(),
+      top3: board.slice(0, 3).map((p) => ({ name: p.name, score: p.score })),
     });
   }
   return next;
 }
+
+// Previous winners (26 Nov 2026 evening, verified live) — from
+// Comic_Con_United_Winners.xlsx. They vanished from the live board on
+// 27 Nov because winners shared the room's 24h TTL; recordWinner now
+// keeps winners 30 days. Restored via the host-only "restoreWinners"
+// action below — it only writes these 3 keys, never clears the room.
+const PREVIOUS_WINNERS = [
+  {
+    game: "quiz" as const,
+    gameLabel: "Live Quiz",
+    name: "ARYAN RANA",
+    phone: "9389477951",
+    score: 24521,
+    at: new Date("2026-11-26T19:31:00+05:30").getTime(),
+  },
+  {
+    game: "clue" as const,
+    gameLabel: "Clue Race — Kaun Hai Ye?",
+    name: "Aditya pandey",
+    phone: "8114112385",
+    score: 9100,
+    at: new Date("2026-11-26T20:11:00+05:30").getTime(),
+  },
+  {
+    game: "poll" as const,
+    gameLabel: "Janta Poll Battle",
+    name: "Kirti vardhan singh",
+    phone: "9696148608",
+    score: 800,
+    at: new Date("2026-11-26T20:20:00+05:30").getTime(),
+  },
+];
 
 /** Shared advance used by "next" (from reveal) and "skip" (from anywhere live). */
 async function advance(meta: RoomMeta): Promise<RoomMeta> {
@@ -254,6 +289,20 @@ export async function POST(req: NextRequest) {
     case "clear": {
       const fresh = await clearRoom(meta.pinHash); // host keeps the same PIN after a clear
       return NextResponse.json({ ok: true, phase: fresh.phase });
+    }
+
+    case "restoreWinners": {
+      // Host-only: put the 26 Nov winners back on the Winners Board.
+      // Writes only the 3 previous-winner keys; room, players and the
+      // Mega winner (if any) are untouched. Idempotent — safe to tap twice.
+      for (const w of PREVIOUS_WINNERS) await recordWinner(w);
+      const winners = await getWinners();
+      return NextResponse.json({
+        ok: true,
+        restored: winners
+          .filter((w) => ["quiz", "clue", "poll"].includes(w.game))
+          .map((w) => ({ game: w.gameLabel, name: w.name, score: w.score })),
+      });
     }
 
     case "export": {

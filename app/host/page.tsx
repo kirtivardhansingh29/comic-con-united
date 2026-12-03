@@ -18,7 +18,7 @@ interface HostStatus {
 
 const MODES = [
   { id: "quiz", label: "Live Quiz (30 sawal)" },
-  { id: "mega", label: "Bigger Quiz — Mega 40 (40 sawal)" },
+  { id: "mega", label: "Bigger Quiz — Mega 60 (60 sawal)" },
   { id: "clue", label: "Clue Race — Kaun Hai Ye?" },
   { id: "poll", label: "Janta Poll Battle" },
 ] as const;
@@ -233,8 +233,12 @@ export default function HostPage() {
             <p>
               <button className="btn paper" onClick={() => { if (confirm("Room saaf kar dein? Saare players aur scores hat jayenge. PIN wahi rahega.")) act("clear"); }}>
                 Room clear karo
+              </button>{" "}
+              <button className="btn blue" onClick={() => { if (confirm("26 Nov wale 3 winners (Aryan, Aditya, Kirti) ko Winners Board par wapis la dein?")) act("restoreWinners"); }}>
+                🏆 Purane winners wapis lao
               </button>
             </p>
+            <p className="muted">Purane winners: 26 Nov ko board se gayab ho gaye the (24h expiry) — ye button unhe wapis lata hai, room aur players ko chhede bina.</p>
             {exportText && (
               <div>
                 <h3>Participants (rank · naam · phone · score)</h3>
