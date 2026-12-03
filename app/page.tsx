@@ -5,7 +5,7 @@ import { getWinners, GAME_LABELS, type GameMode } from "@/lib/store";
 // per-request rather than being prerendered at build time.
 export const dynamic = "force-dynamic";
 
-const GAME_ORDER: GameMode[] = ["quiz", "clue", "poll"];
+const GAME_ORDER: GameMode[] = ["quiz", "mega", "clue", "poll"];
 
 const CHARS = [
   { img: "/chars/nagraj.jpg", name: "Nagraj", line: "Shareer me saanp, seene me desh-bhakti ki aag.", tag: "Raj Comics" },
@@ -30,7 +30,7 @@ export default async function Home() {
           <span>·</span>
           <span>50 fans</span>
           <span>·</span>
-          <span>3 games</span>
+          <span>4 games</span>
           <span style={{ marginLeft: "auto" }}>Online edition</span>
         </div>
         <h1 className="display">Comic Con United</h1>
@@ -75,6 +75,14 @@ export default async function Home() {
           </p>
           <span className="btn red">Quiz join karo</span>
         </Link>
+        <Link href="/live" className="panel mode-card yellow">
+          <h3>Bigger Quiz — Mega 40 🔥</h3>
+          <p>
+            40 sawal, ek hi bada quiz — Marvel, DC, Anime aur Indian Comics, 20 second ka
+            timer, tez jawab = zyada points. Aaj ke 2.0 event ka main game.
+          </p>
+          <span className="btn red">Mega Quiz join karo</span>
+        </Link>
         <Link href="/live" className="panel mode-card">
           <h3>Clue Race — Kaun Hai Ye?</h3>
           <p>
@@ -104,7 +112,7 @@ export default async function Home() {
       {/* ---------- WINNERS BOARD ---------- */}
       <section className="panel">
         <h2 style={{ fontSize: "1.9rem" }}>🏆 Winners Board</h2>
-        <p className="muted">Teeno games ke champions — har game ka apna winner, yahi board par hamesha ke liye.</p>
+        <p className="muted">Charon games ke champions — har game ka apna winner, yahi board par hamesha ke liye.</p>
         <div className="mode-grid">
           {GAME_ORDER.map((g) => {
             const w = winnerByGame.get(g);

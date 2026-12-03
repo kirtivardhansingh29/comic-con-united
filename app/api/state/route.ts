@@ -10,6 +10,7 @@ import {
   GAME_LABELS,
 } from "@/lib/store";
 import { QUESTIONS } from "@/lib/questions";
+import { MEGA_QUESTIONS } from "@/lib/megaquiz";
 import { CLUE_ROUNDS } from "@/lib/cluerace";
 import { POLL_PAIRS } from "@/lib/pollbattle";
 
@@ -39,12 +40,16 @@ export async function GET(req: NextRequest) {
     at: w.at,
   }));
 
-  // --- Quiz payload ---
-  const q = meta.mode === "quiz" && inItem && meta.qIndex >= 0 ? QUESTIONS[meta.qIndex] : null;
+  // --- Quiz payload (Live Quiz + Bigger Quiz Mega 40 share the format) ---
+  const quizBank = meta.mode === "mega" ? MEGA_QUESTIONS : QUESTIONS;
+  const q =
+    (meta.mode === "quiz" || meta.mode === "mega") && inItem && meta.qIndex >= 0
+      ? quizBank[meta.qIndex]
+      : null;
   const question = q
     ? {
         index: meta.qIndex,
-        total: QUESTIONS.length,
+        total: quizBank.length,
         category: q.category,
         text: q.text,
         options: q.options,

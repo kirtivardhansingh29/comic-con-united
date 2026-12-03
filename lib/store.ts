@@ -12,17 +12,18 @@ export const POLL_POINTS = 100;
 
 export type Phase = "lobby" | "question" | "reveal" | "finished";
 
-/** The three live games that share one room / join / PIN system. */
-export type GameMode = "quiz" | "clue" | "poll";
+/** The four live games that share one room / join / PIN system. */
+export type GameMode = "quiz" | "clue" | "poll" | "mega";
 
 export const GAME_LABELS: Record<GameMode, string> = {
   quiz: "Live Quiz",
   clue: "Clue Race — Kaun Hai Ye?",
   poll: "Janta Poll Battle",
+  mega: "Bigger Quiz — Mega 40",
 };
 
 export function isGameMode(v: unknown): v is GameMode {
-  return v === "quiz" || v === "clue" || v === "poll";
+  return v === "quiz" || v === "clue" || v === "poll" || v === "mega";
 }
 
 export interface Participant {
@@ -44,7 +45,7 @@ export interface AnswerRec {
 export interface RoomMeta {
   phase: Phase;
   pinHash: string | null;
-  mode: GameMode; // which of the three games the room is running
+  mode: GameMode; // which of the four games the room is running
   qIndex: number; // current item index within the active game's bank; -1 = none
   qStartedAt: number | null;
   pausedAt: number | null; // server timestamp when the host paused, else null
@@ -92,8 +93,8 @@ const TOTAL_KEY = "ccu:v2:totalAnswers";
 const WINNERS_KEY = "ccu:v2:winners";
 const answersKey = (mode: GameMode, idx: number) => `ccu:v2:answers:${mode}:${idx}`;
 const votesKey = (idx: number) => `ccu:v2:votes:${idx}`;
-const ALL_MODES: GameMode[] = ["quiz", "clue", "poll"];
-const MAX_BANK = 30; // largest bank (quiz); used for cleanup sweeps
+const ALL_MODES: GameMode[] = ["quiz", "clue", "poll", "mega"];
+const MAX_BANK = 40; // largest bank (mega); used for cleanup sweeps
 const MAX_BATTLES = 8; // poll bank size; used for cleanup sweeps
 const TTL_SECONDS = 60 * 60 * 24; // 24h
 
@@ -471,7 +472,7 @@ export async function recordWinner(entry: WinnerEntry): Promise<void> {
   await backend.touch([WINNERS_KEY]);
 }
 
-/** Latest winner per game, in quiz → clue → poll order; missing games omitted. */
+/** Latest winner per game, in quiz → clue → poll → mega order; missing games omitted. */
 export async function getWinners(): Promise<WinnerEntry[]> {
   const all = await backend.hgetall(WINNERS_KEY);
   return ALL_MODES.filter((g) => all[g]).map((g) => all[g] as WinnerEntry);

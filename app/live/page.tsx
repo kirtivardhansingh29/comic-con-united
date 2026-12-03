@@ -9,7 +9,7 @@ interface WinnerView { game: string; gameLabel: string; name: string; score: num
 interface StateView {
   phase: "lobby" | "question" | "reveal" | "finished";
   paused: boolean;
-  mode: "quiz" | "clue" | "poll";
+  mode: "quiz" | "clue" | "poll" | "mega";
   modeLabel: string;
   participantCount: number;
   participants: { id: string; name: string }[];
@@ -306,8 +306,8 @@ export default function LivePage() {
         </section>
       )}
 
-      {/* ---------------- QUIZ ---------------- */}
-      {pid && view?.mode === "quiz" && view.phase === "question" && q && (
+      {/* ---------------- QUIZ (Live Quiz + Bigger Quiz Mega 40) ---------------- */}
+      {pid && (view?.mode === "quiz" || view?.mode === "mega") && view.phase === "question" && q && (
         <section className="panel">
           <p style={{ marginTop: 0 }}>
             <span className="chip red">{q.category}</span>
@@ -339,7 +339,7 @@ export default function LivePage() {
         </section>
       )}
 
-      {pid && view?.mode === "quiz" && view.phase === "reveal" && q && (
+      {pid && (view?.mode === "quiz" || view?.mode === "mega") && view.phase === "reveal" && q && (
         <section className="panel">
           <p style={{ marginTop: 0 }}>
             <span className="chip red">{q.category}</span>

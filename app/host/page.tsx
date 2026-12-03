@@ -18,6 +18,7 @@ interface HostStatus {
 
 const MODES = [
   { id: "quiz", label: "Live Quiz (30 sawal)" },
+  { id: "mega", label: "Bigger Quiz — Mega 40 (40 sawal)" },
   { id: "clue", label: "Clue Race — Kaun Hai Ye?" },
   { id: "poll", label: "Janta Poll Battle" },
 ] as const;
@@ -156,7 +157,7 @@ export default function HostPage() {
             {status?.phase === "lobby" && (
               <div>
                 <h3 style={{ marginTop: 6 }}>Kaunsa game chalana hai?</h3>
-                <div style={{ display: "grid", gap: 12, gridTemplateColumns: "1fr 1fr 1fr" }}>
+                <div style={{ display: "grid", gap: 12, gridTemplateColumns: "1fr 1fr" }}>
                   {MODES.map((m) => (
                     <button
                       key={m.id}

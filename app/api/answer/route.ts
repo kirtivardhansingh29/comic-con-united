@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getMeta, getParticipant, submitAnswer, CLUE_POINTS, QUESTION_MS } from "@/lib/store";
 import { QUESTIONS } from "@/lib/questions";
+import { MEGA_QUESTIONS } from "@/lib/megaquiz";
 import { CLUE_ROUNDS } from "@/lib/cluerace";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +48,8 @@ export async function POST(req: NextRequest) {
     const stage = Math.min(Math.max(meta.clueStage, 0), CLUE_POINTS.length - 1);
     points = correct ? CLUE_POINTS[stage] : 0;
   } else {
-    const q = QUESTIONS[meta.qIndex];
+    // Live Quiz and Bigger Quiz share scoring; only the bank differs.
+    const q = (meta.mode === "mega" ? MEGA_QUESTIONS : QUESTIONS)[meta.qIndex];
     if (!q) {
       return NextResponse.json({ ok: false, error: "Sawal nahi mila." }, { status: 409 });
     }

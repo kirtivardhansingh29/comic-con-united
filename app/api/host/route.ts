@@ -23,6 +23,7 @@ import {
   type RoomMeta,
 } from "@/lib/store";
 import { QUESTIONS } from "@/lib/questions";
+import { MEGA_QUESTIONS } from "@/lib/megaquiz";
 import { CLUE_ROUNDS } from "@/lib/cluerace";
 import { POLL_PAIRS } from "@/lib/pollbattle";
 
@@ -32,7 +33,10 @@ const ACTIVITY = "Comic Con United — Live Games";
 const EVENT_NAME = "Delhi Comic Con 2026";
 
 function bankLength(mode: GameMode): number {
-  return mode === "quiz" ? QUESTIONS.length : mode === "clue" ? CLUE_ROUNDS.length : POLL_PAIRS.length;
+  if (mode === "quiz") return QUESTIONS.length;
+  if (mode === "mega") return MEGA_QUESTIONS.length;
+  if (mode === "clue") return CLUE_ROUNDS.length;
+  return POLL_PAIRS.length;
 }
 
 async function exportRows() {
