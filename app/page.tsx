@@ -76,9 +76,9 @@ export default async function Home() {
           <span className="btn red">Quiz join karo</span>
         </Link>
         <Link href="/live" className="panel mode-card yellow">
-          <h3>Bigger Quiz — Mega 60 🔥</h3>
+          <h3>Bigger Quiz — Mega 50 🔥</h3>
           <p>
-            60 sawal, ek hi bada quiz — Marvel, DC, Anime aur Indian Comics, 20 second ka
+            50 sawal, ek hi bada quiz — Marvel, DC, Anime aur Indian Comics, 20 second ka
             timer, tez jawab = zyada points. Aaj ke 2.0 event ka main game.
           </p>
           <span className="btn red">Mega Quiz join karo</span>

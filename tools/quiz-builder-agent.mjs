@@ -235,7 +235,7 @@ async function add(jsonPath) {
 
 async function testCmd(slug) {
   // Mega grew to 60 on 3 Dec (30 base + 30 from the docx); new games stay 40.
-  const expected = slug === "mega" ? 60 : 40;
+  const expected = slug === "mega" ? 50 : 40;
   const constName = slug === "mega" ? "MEGA_QUESTIONS" : null;
   const count = countInBank(slug, constName);
   console.log(`bank count for "${slug}": ${count} (expected ${expected})`);
@@ -293,7 +293,7 @@ async function testCmd(slug) {
 }
 
 function checkCmd(slug) {
-  const expected = slug === "mega" ? 60 : 40;
+  const expected = slug === "mega" ? 50 : 40;
   const count = countInBank(slug, null);
   console.log(`bank "${slug}": ${count} questions (expected ${expected})`);
   if (count !== expected) fail(`count is not ${expected}`);

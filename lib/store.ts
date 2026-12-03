@@ -19,7 +19,7 @@ export const GAME_LABELS: Record<GameMode, string> = {
   quiz: "Live Quiz",
   clue: "Clue Race — Kaun Hai Ye?",
   poll: "Janta Poll Battle",
-  mega: "Bigger Quiz — Mega 60",
+  mega: "Bigger Quiz — Mega 50",
 };
 
 export function isGameMode(v: unknown): v is GameMode {
@@ -94,7 +94,7 @@ const WINNERS_KEY = "ccu:v2:winners";
 const answersKey = (mode: GameMode, idx: number) => `ccu:v2:answers:${mode}:${idx}`;
 const votesKey = (idx: number) => `ccu:v2:votes:${idx}`;
 const ALL_MODES: GameMode[] = ["quiz", "clue", "poll", "mega"];
-const MAX_BANK = 60; // largest bank (mega); used for cleanup sweeps
+const MAX_BANK = 50; // largest bank (mega); used for cleanup sweeps
 const MAX_BATTLES = 8; // poll bank size; used for cleanup sweeps
 const TTL_SECONDS = 60 * 60 * 24; // 24h — room state only
 // Winners must NOT expire in 24h: the 26 Nov winners vanished on 27 Nov

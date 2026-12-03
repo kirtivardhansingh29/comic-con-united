@@ -18,7 +18,7 @@ interface HostStatus {
 
 const MODES = [
   { id: "quiz", label: "Live Quiz (30 sawal)" },
-  { id: "mega", label: "Bigger Quiz — Mega 60 (60 sawal)" },
+  { id: "mega", label: "Bigger Quiz — Mega 50 (50 sawal)" },
   { id: "clue", label: "Clue Race — Kaun Hai Ye?" },
   { id: "poll", label: "Janta Poll Battle" },
 ] as const;
