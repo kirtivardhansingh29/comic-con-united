@@ -13,6 +13,8 @@ import {
   resetAnswers,
   resetVotes,
   removePlayer,
+  renamePlayer,
+  movePlayer,
   hashPin,
   checkPin,
   ranked,
@@ -284,6 +286,26 @@ export async function POST(req: NextRequest) {
       const removed = await removePlayer(pid);
       if (!removed) return NextResponse.json({ ok: false, error: "Player nahi mila." }, { status: 404 });
       return NextResponse.json({ ok: true, participantCount: await getParticipantCount() });
+    }
+
+    case "renamePlayer": {
+      const pid = String(body.pid || "");
+      const name = String(body.name || "");
+      if (!pid || !name.trim()) return NextResponse.json({ ok: false, error: "Naya naam chahiye." }, { status: 400 });
+      const ok = await renamePlayer(pid, name);
+      if (!ok) return NextResponse.json({ ok: false, error: "Player nahi mila ya naam khaali hai." }, { status: 404 });
+      return NextResponse.json({ ok: true, name: name.trim().slice(0, 30) });
+    }
+
+    case "movePlayer": {
+      const pid = String(body.pid || "");
+      const dir = String(body.dir || "");
+      if (!pid || (dir !== "up" && dir !== "down")) {
+        return NextResponse.json({ ok: false, error: "dir 'up' ya 'down' hona chahiye." }, { status: 400 });
+      }
+      const rank = await movePlayer(pid, dir);
+      if (rank === null) return NextResponse.json({ ok: false, error: "Move nahi ho paya — pehle se upar/neeche hai ya player nahi mila." }, { status: 409 });
+      return NextResponse.json({ ok: true, rank });
     }
 
     case "clear": {

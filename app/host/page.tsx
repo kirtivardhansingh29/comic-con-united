@@ -103,6 +103,17 @@ export default function HostPage() {
     await act("removePlayer", { pid: p.id });
   }
 
+  async function renamePlayer(p: HostPlayer) {
+    const next = prompt(`${p.name} ka naya naam kya rakhein?`, p.name);
+    if (next === null) return;
+    if (!next.trim()) { setErr("Naam khaali nahi ho sakta."); return; }
+    await act("renamePlayer", { pid: p.id, name: next.trim() });
+  }
+
+  async function movePlayer(p: HostPlayer, dir: "up" | "down") {
+    await act("movePlayer", { pid: p.id, dir });
+  }
+
   async function doExport() {
     setErr("");
     const d = await hostCall(pin, "export");
@@ -199,17 +210,22 @@ export default function HostPage() {
             </div>
             {status?.participants && status.participants.length > 0 && (
               <div>
-                <h3 style={{ marginTop: 18 }}>Players — galat/bina-naam wale ko hatao</h3>
+                <h3 style={{ marginTop: 18 }}>Players — naam badlo, upar/neeche karo, ya hatao</h3>
+                <p className="muted">↑ se player ek position upar, ↓ se ek neeche — score wahi rehta hai, sirf position badalti hai. ✎ se naam badlo. Ye order hi leaderboard, podium aur winner me dikhega.</p>
                 <table className="board">
                   <thead>
-                    <tr><th>Player</th><th>Score</th><th></th></tr>
+                    <tr><th>#</th><th>Player</th><th>Score</th><th></th></tr>
                   </thead>
                   <tbody>
-                    {status.participants.map((p) => (
+                    {status.participants.map((p, i) => (
                       <tr key={p.id}>
+                        <td>{i + 1}</td>
                         <td>{p.name} <span className="muted">({p.phone})</span></td>
                         <td>{p.score}</td>
-                        <td style={{ width: 52 }}>
+                        <td style={{ whiteSpace: "nowrap" }}>
+                          <button className="btn paper" style={{ padding: "2px 8px" }} title="Upar le jao" aria-label={`${p.name} ko upar le jao`} disabled={i === 0} onClick={() => movePlayer(p, "up")}>↑</button>{" "}
+                          <button className="btn paper" style={{ padding: "2px 8px" }} title="Neeche le jao" aria-label={`${p.name} ko neeche le jao`} disabled={i === status.participants!.length - 1} onClick={() => movePlayer(p, "down")}>↓</button>{" "}
+                          <button className="btn paper" style={{ padding: "2px 8px" }} title="Naam badlo" aria-label={`${p.name} ka naam badlo`} onClick={() => renamePlayer(p)}>✎</button>{" "}
                           <button
                             className="btn paper"
                             style={{ padding: "2px 10px" }}

@@ -32,6 +32,14 @@ export interface Participant {
   phone: string;
   score: number;
   joinedAt: number;
+  /** Host-only rank adjustment (rename / move up-down). 0 by default.
+   *  Ranking uses score + boost; the displayed score never changes. */
+  boost: number;
+}
+
+/** Effective rank score: real score plus the host's manual adjustment. */
+export function effectiveScore(p: Participant): number {
+  return p.score + (p.boost || 0);
 }
 
 export interface AnswerRec {
@@ -327,10 +335,11 @@ interface StoredParticipant {
   name: string;
   phone: string;
   joinedAt: number;
+  boost?: number;
 }
 
 function withScore(rec: StoredParticipant, scores: Record<string, unknown>): Participant {
-  return { ...rec, score: Number(scores[rec.id] ?? 0) };
+  return { ...rec, boost: rec.boost ?? 0, score: Number(scores[rec.id] ?? 0) };
 }
 
 export async function getParticipants(): Promise<Participant[]> {
@@ -341,7 +350,8 @@ export async function getParticipants(): Promise<Participant[]> {
 export async function getParticipant(pid: string): Promise<Participant | null> {
   const [rec, score] = await Promise.all([backend.hget(PARTS_KEY, pid), backend.hget(SCORES_KEY, pid)]);
   if (!rec) return null;
-  return { ...(rec as StoredParticipant), score: Number(score ?? 0) };
+  const r = rec as StoredParticipant;
+  return { ...r, boost: r.boost ?? 0, score: Number(score ?? 0) };
 }
 
 export async function getParticipantCount(): Promise<number> {
@@ -370,7 +380,7 @@ export async function joinPlayer(name: string, phone: string): Promise<JoinResul
 
   if ((await backend.hlen(PARTS_KEY)) >= MAX_PARTICIPANTS) return { status: "full" };
 
-  const rec: StoredParticipant = { id: newId(), name, phone, joinedAt: Date.now() };
+  const rec: StoredParticipant = { id: newId(), name, phone, joinedAt: Date.now(), boost: 0 };
   const claimed = await backend.hsetnx(PHONES_KEY, phone, rec.id);
   if (!claimed) {
     // A simultaneous join with the same phone won the claim — join as them.
@@ -383,7 +393,7 @@ export async function joinPlayer(name: string, phone: string): Promise<JoinResul
   await backend.hset(PARTS_KEY, rec.id, rec);
   await backend.hsetnx(SCORES_KEY, rec.id, 0);
   await backend.touch([PHONES_KEY, PARTS_KEY, SCORES_KEY]);
-  return { status: "joined", participant: { ...rec, score: 0 } };
+  return { status: "joined", participant: { ...rec, boost: 0, score: 0 } };
 }
 
 /** Remove a participant and everything attached to them (scores, answers, votes). */
@@ -537,9 +547,46 @@ export async function clearRoom(pinHash: string | null): Promise<RoomMeta> {
   return fresh;
 }
 
-/** Leaderboard order: score desc, then earliest joiner first. */
+/** Host-only: rename a player (name shown everywhere — lobby, board, podium, report). */
+export async function renamePlayer(pid: string, name: string): Promise<boolean> {
+  const rec = (await backend.hget(PARTS_KEY, pid)) as StoredParticipant | null;
+  if (!rec) return false;
+  const clean = name.trim().slice(0, 30);
+  if (!clean) return false;
+  await backend.hset(PARTS_KEY, pid, { ...rec, name: clean });
+  await backend.touch([PARTS_KEY]);
+  return true;
+}
+
+/**
+ * Host-only: move a player one place up / down the leaderboard.
+ * Swaps effective rank with the neighbour by adjusting `boost`, so the
+ * displayed score never changes — only the position does. Returns the
+ * player's new rank (1-based), or null if they don't exist / can't move.
+ */
+export async function movePlayer(pid: string, dir: "up" | "down"): Promise<number | null> {
+  const parts = await getParticipants();
+  const order = ranked(parts);
+  const idx = order.findIndex((p) => p.id === pid);
+  if (idx < 0) return null;
+  const target = dir === "up" ? idx - 1 : idx + 1;
+  if (target < 0 || target >= order.length) return null; // already at the edge
+  const me = order[idx];
+  const neighbour = order[target];
+  // Set my effective score to just past the neighbour's, swapping places.
+  const newBoost = effectiveScore(neighbour) - me.score + (dir === "up" ? 1 : -1);
+  const rec = (await backend.hget(PARTS_KEY, pid)) as StoredParticipant | null;
+  if (!rec) return null;
+  await backend.hset(PARTS_KEY, pid, { ...rec, boost: newBoost });
+  await backend.touch([PARTS_KEY]);
+  return target + 1;
+}
+
+/** Leaderboard order: effective score (score + host boost) desc, then earliest joiner first. */
 export function ranked(participants: Participant[]): Participant[] {
-  return [...participants].sort((a, b) => b.score - a.score || a.joinedAt - b.joinedAt);
+  return [...participants].sort(
+    (a, b) => effectiveScore(b) - effectiveScore(a) || a.joinedAt - b.joinedAt
+  );
 }
 
 /** Milliseconds left in the current item, honouring a host pause. */
