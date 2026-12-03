@@ -513,7 +513,7 @@ export default function LivePage() {
       {/* ---------------- FINISHED (all games) ---------------- */}
       {pid && view?.phase === "finished" && (
         <section className="panel">
-          <h2 className="center" style={{ fontSize: "2rem" }}>Podium — Top 3</h2>
+          <h2 className="center" style={{ fontSize: "2rem" }}>Podium — Top 5</h2>
           <p className="center">
             <span className="chip red">{view.modeLabel}</span>
           </p>
@@ -521,7 +521,7 @@ export default function LivePage() {
           <div className="podium">
             {(view.podium || []).map((pl) => (
               <div key={pl.id} className={`panel slot ${pl.rank === 1 ? "yellow" : ""}`} style={{ marginBottom: 0 }}>
-                <div className="medal">{pl.rank === 1 ? "🥇" : pl.rank === 2 ? "🥈" : "🥉"}</div>
+                <div className="medal">{pl.rank === 1 ? "🥇" : pl.rank === 2 ? "🥈" : pl.rank === 3 ? "🥉" : `#${pl.rank}`}</div>
                 <h3>{pl.name}</h3>
                 <p style={{ margin: 0 }}><strong>{pl.score}</strong> points</p>
               </div>

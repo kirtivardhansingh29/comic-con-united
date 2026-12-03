@@ -58,9 +58,9 @@ async function resetItem(meta: RoomMeta, idx: number): Promise<void> {
 }
 
 /**
- * Finish the active game: phase → finished, and the Top 3 podium is
+ * Finish the active game: phase → finished, and the Top 5 podium is
  * recorded on the persistent winners board (#1 as the champion, plus
- * the full Top 3 so the board can show 🥇🥈🥉 — Mega Quiz included).
+ * the full Top 5 so the board can show 🥇🥈🥉 + #4/#5 — Mega Quiz included).
  */
 async function finishGame(meta: RoomMeta): Promise<RoomMeta> {
   const next: RoomMeta = { ...meta, phase: "finished", pausedAt: null, qStartedAt: null };
@@ -75,7 +75,7 @@ async function finishGame(meta: RoomMeta): Promise<RoomMeta> {
       phone: top.phone,
       score: top.score,
       at: Date.now(),
-      top3: board.slice(0, 3).map((p) => ({ name: p.name, score: p.score })),
+      top5: board.slice(0, 5).map((p) => ({ name: p.name, score: p.score })),
     });
   }
   return next;
@@ -346,7 +346,7 @@ export async function POST(req: NextRequest) {
           totalParticipants: rows.length,
           questionsPlayed: meta.questionsPlayed,
           totalAnswers: await getTotalAnswers(),
-          top3: rows.slice(0, 3),
+          top5: rows.slice(0, 5),
           winners: winners.map((w) => ({
             game: w.game,
             gameLabel: w.gameLabel,

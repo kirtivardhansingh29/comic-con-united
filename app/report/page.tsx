@@ -13,7 +13,7 @@ interface Report {
   totalParticipants: number;
   questionsPlayed: number;
   totalAnswers: number;
-  top3: { rank: number; name: string; phone: string; score: number }[];
+  top5: { rank: number; name: string; phone: string; score: number }[];
   winners: ReportWinner[];
 }
 
@@ -82,18 +82,18 @@ function ReportInner() {
               <tr><th>Winners</th><td>Har game ka apna champion — Winners Board par naam</td></tr>
             </tbody>
           </table>
-          <h3 style={{ marginTop: 20, fontSize: "1.4rem" }}>Top 3 winners</h3>
+          <h3 style={{ marginTop: 20, fontSize: "1.4rem" }}>Top 5 winners</h3>
           <table className="board">
             <thead>
               <tr><th>Rank</th><th>Naam</th><th>Phone</th><th>Score</th></tr>
             </thead>
             <tbody>
-              {report.top3.length === 0 && (
+              {report.top5.length === 0 && (
                 <tr><td colSpan={4}>Abhi koi winner nahi hai.</td></tr>
               )}
-              {report.top3.map((w) => (
+              {report.top5.map((w) => (
                 <tr key={w.rank}>
-                  <td>{w.rank === 1 ? "🥇" : w.rank === 2 ? "🥈" : "🥉"} {w.rank}</td>
+                  <td>{w.rank === 1 ? "🥇" : w.rank === 2 ? "🥈" : w.rank === 3 ? "🥉" : `#${w.rank}`} {w.rank}</td>
                   <td>{w.name}</td>
                   <td>{w.phone}</td>
                   <td>{w.score}</td>

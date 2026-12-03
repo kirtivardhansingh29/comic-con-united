@@ -40,7 +40,7 @@ export default async function Home() {
         </p>
         <p>
           <span className="chip">Live quiz</span>
-          <span className="chip">Top 3 podium</span>
+          <span className="chip">Top 5 podium</span>
         </p>
       </section>
 
@@ -127,11 +127,11 @@ export default async function Home() {
                       {w.score} points ·{" "}
                       {new Date(w.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                     </p>
-                    {w.top3 && w.top3.length > 1 && (
+                    {w.top5 && w.top5.length > 1 && (
                       <p style={{ margin: 0, fontSize: "0.95rem" }}>
-                        {w.top3.map((t, i) => (
+                        {w.top5.map((t, i) => (
                           <span key={i} style={{ display: "block" }}>
-                            {i === 0 ? "🥇" : i === 1 ? "🥈" : "🥉"} {t.name} — {t.score} pts
+                            {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`} {t.name} — {t.score} pts
                           </span>
                         ))}
                       </p>

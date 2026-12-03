@@ -38,10 +38,12 @@ export async function GET(req: NextRequest) {
     name: w.name,
     score: w.score,
     at: w.at,
-    top3: w.top3 ?? null,
+    top5: (w as { top5?: Array<{ name: string; score: number }>; top3?: Array<{ name: string; score: number }> }).top5
+      ?? (w as { top3?: Array<{ name: string; score: number }> }).top3
+      ?? null,
   }));
 
-  // --- Quiz payload (Live Quiz + Bigger Quiz Mega 60 share the format) ---
+  // --- Quiz payload (Live Quiz + Bigger Quiz Mega 50 share the format) ---
   const quizBank = meta.mode === "mega" ? MEGA_QUESTIONS : QUESTIONS;
   const q =
     (meta.mode === "quiz" || meta.mode === "mega") && inItem && meta.qIndex >= 0
@@ -134,7 +136,7 @@ export async function GET(req: NextRequest) {
     // Live ranking during a live item (all three games share the scoreboard).
     liveLeaderboard: meta.phase === "question" ? boardView : null,
     leaderboard: revealed ? boardView : null,
-    podium: meta.phase === "finished" ? boardView.slice(0, 3) : null,
+    podium: meta.phase === "finished" ? boardView.slice(0, 5) : null,
     winners,
   });
 }

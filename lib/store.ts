@@ -488,8 +488,8 @@ export interface WinnerEntry {
   phone: string;
   score: number;
   at: number; // server timestamp when the game finished
-  /** Top 3 podium for this game, when known (Mega Quiz records all 3). */
-  top3?: Array<{ name: string; score: number }>;
+  /** Top 5 podium for this game, when known (Mega Quiz records all 5). */
+  top5?: Array<{ name: string; score: number }>;
 }
 
 /** Record (or replace) the latest winner of one game. Never cleared by clearRoom. */
